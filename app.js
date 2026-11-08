@@ -1,4 +1,4 @@
-const API_URL = "https://script.google.com/macros/s/AKfycbyfA4yGzddcqWlkM4i5ePAMXiccECj_oDXtEnlaJggyKi2Vyl9MBYsnu1HmZjtrrSj1/exec";
+const API_URL = "https://script.google.com/macros/s/AKfycbx24bU32Eio3TDfkU7tn5_pRbGxgOVoHg2bO9x3kXv08MpZnwBiovPrPkNNDZ_uVTu-/exec";
 
 let currentUser = null;
 let viewDataList = [];
@@ -151,6 +151,7 @@ function setupAttendanceForm() {
   document.getElementById('punchDate').value = dt.date;
   document.getElementById('punchTime12').value = dt.time;
   document.getElementById('punchAmPm').value = dt.ampm;
+  document.getElementById('punchReasons').value = "";
 }
 
 function initAutoGPS(isManual) {
@@ -208,9 +209,10 @@ document.getElementById('attendanceForm').addEventListener('submit', function(e)
     punchStatus: document.getElementById('punchStatus').value,
     punchDate: document.getElementById('punchDate').value,
     punchTime: full12Time,
+    reasons: document.getElementById('punchReasons').value,
     userLocation: document.getElementById('userLocation').value,
-    mapLink: document.getElementById('mapLink').value,
-    mapLocationName: document.getElementById('mapLocationName').value
+    mapLocationName: document.getElementById('mapLocationName').value,
+    mapLink: document.getElementById('mapLink').value
   };
 
   fetch(API_URL, { method: "POST", body: JSON.stringify(payload) })
@@ -244,10 +246,10 @@ function loadCurrentDatePunch() {
           <td><strong>${row[6]}</strong></td>
           <td>${formatBDDate(row[7])}</td>
           <td>${formatBDTime(row[8])}</td>
-          <td>${row[9]}</td>
-          <td><a href="${row[11]}" target="_blank">View Map</a></td>
-          <td>${row[10]}</td>
-
+          <td>${row[9] || ''}</td>
+          <td>${row[10] || ''}</td>
+          <td>${row[11] || ''}</td>
+          <td><a href="${row[12]}" target="_blank">View Map</a></td>
         `;
         tbody.appendChild(tr);
       });
@@ -373,9 +375,10 @@ function renderTable() {
       <td><strong>${row[6]}</strong></td>
       <td>${formatBDDate(row[7])}</td>
       <td>${formatBDTime(row[8])}</td>
-      <td>${row[9]}</td>
-      <td><a href="${row[11]}" target="_blank">View Map</a></td>
-      <td>${row[10]}</td>
+      <td>${row[9] || ''}</td>
+      <td>${row[10] || ''}</td>
+      <td>${row[11] || ''}</td>
+      <td><a href="${row[12]}" target="_blank">View Map</a></td>
     `;
     tbody.appendChild(tr);
   });
@@ -402,7 +405,7 @@ function exportToExcel() {
     alert("No data available to export!");
     return;
   }
-  const headers = ["ID", "Name", "Designation", "Department", "Section", "Submitted Date & Time", "Status", "Punch Date", "Punch Time", "User Location", "Map Location", "Map Link"];
+  const headers = ["ID", "Name", "Designation", "Department", "Section", "Submitted Date & Time", "Status", "Punch Date", "Punch Time", "Reasons", "User Location", "Map Location", "Map Link"];
   const exportData = [headers, ...viewDataList];
   const ws = XLSX.utils.aoa_to_sheet(exportData);
   const wb = XLSX.utils.book_new();
