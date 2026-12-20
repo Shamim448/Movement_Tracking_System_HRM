@@ -403,18 +403,124 @@ function renderPagination() {
   }
 }
 
+// ========== ATTENDANCE EXPORT (BDT FORMAT) ==========
 function exportToExcel() {
   if (viewDataList.length === 0) {
     alert("No data available to export!");
     return;
   }
-  const headers = ["ID", "Name", "Designation", "Department", "Section", "Submitted Date & Time", "Status", "Punch Date", "Punch Time", "Reasons", "User Location", "Map Location", "Map Link"];
-  const exportData = [headers, ...viewDataList];
-  const ws = XLSX.utils.aoa_to_sheet(exportData);
+
+  const headers = [
+    "ID", "Name", "Designation", "Department", "Section",
+    "Submitted Date & Time", "Status", "Punch Date", "Punch Time",
+    "Reasons", "User Location", "Map Link", "Map Location"
+  ];
+
+  const formattedRows = viewDataList.map(row => [
+    row[0] || "",
+    row[1] || "",
+    row[2] || "",
+    row[3] || "",
+    row[4] || "",
+    formatBDDateTimeFull(row[5]), // BDT Submitted Date & Time
+    row[6] || "",
+    formatBDDate(row[7]),         // BDT Punch Date (e.g. 20-Dec-2026)
+    formatBDTime(row[8]),         // BDT Punch Time (e.g. 12:57 PM)
+    row[9] || "",
+    row[10] || "",
+    row[12] || "",                // Map Link
+    row[11] || ""                 // Map Location
+  ]);
+
+  const ws = XLSX.utils.aoa_to_sheet([headers, ...formattedRows]);
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, "Attendance Report");
   XLSX.writeFile(wb, "Attendance_Report.xlsx");
 }
+
+// ========== HELPER FOR EXCEL DATE/TIME -> BDT ==========
+function normalizeExcelTime(val) {
+  if (val === null || val === undefined || val === "") return "";
+
+  if (Object.prototype.toString.call(val) === '[object Date]' && !isNaN(val.getTime())) {
+    const h24 = val.getUTCHours();
+    const min = String(val.getUTCMinutes()).padStart(2, '0');
+    const ampm = h24 >= 12 ? 'PM' : 'AM';
+    const h12 = String(h24 % 12 || 12).padStart(2, '0');
+    return `${h12}:${min} ${ampm}`;
+  }
+
+  if (typeof val === 'number' && val >= 0 && val < 1) {
+    const totalMinutes = Math.round(val * 24 * 60) % (24 * 60);
+    const h24 = Math.floor(totalMinutes / 60);
+    const min = String(totalMinutes % 60).padStart(2, '0');
+    const ampm = h24 >= 12 ? 'PM' : 'AM';
+    const h12 = String(h24 % 12 || 12).padStart(2, '0');
+    return `${h12}:${min} ${ampm}`;
+  }
+
+  return formatBDTime(val);
+}
+
+// ========== ATTENDANCE IMPORT (BDT FORMAT) ==========
+function importAttendanceFromExcel(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = new Uint8Array(e.target.result);
+      const workbook = XLSX.read(data, { type: 'array', cellDates: true });
+      const sheet = workbook.Sheets[workbook.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "", raw: true });
+
+      if (rows.length <= 1) {
+        alert("Excel file is empty or missing data rows!");
+        return;
+      }
+
+      const headerRow = rows[0].map(h => String(h || "").trim().toLowerCase());
+      // এক্সপোর্ট ফাইলে Map Link আগে (index 11) এবং Map Location পরে (index 12) থাকলে অটো-ম্যাচ করবে
+      const linkBeforeLocation = headerRow[11] === "map link";
+
+      const payloadRows = rows.slice(1)
+        .filter(r => String(r[0] || "").trim() !== "")
+        .map(r => [
+          r[0] || "",
+          r[1] || "",
+          r[2] || "",
+          r[3] || "",
+          r[4] || "",
+          formatBDDateTimeFull(r[5]),  // Submitted Date & Time (BDT)
+          r[6] || "",
+          formatBDDate(r[7]),          // Punch Date (BDT)
+          normalizeExcelTime(r[8]),    // Punch Time (BDT, fixes 0.5395833)
+          r[9] || "",
+          r[10] || "",
+          linkBeforeLocation ? (r[12] || "") : (r[11] || ""), // Sheet Col L: Map Location Name
+          linkBeforeLocation ? (r[11] || "") : (r[12] || "")  // Sheet Col M: Map Link
+        ]);
+
+      fetch(API_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "bulkImportAttendance", rows: payloadRows })
+      })
+      .then(res => res.json())
+      .then(resData => {
+        alert(resData.message);
+        loadViewData();
+      })
+      .catch(() => alert("Error importing attendance!"));
+    } catch (err) {
+      alert("Invalid Excel file format!");
+    } finally {
+      event.target.value = "";
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
 
 // ========== USERS EXPORT & IMPORT ==========
 function exportUsersToExcel() {
@@ -465,44 +571,6 @@ function importUsersFromExcel(event) {
         loadManageUsers();
       })
       .catch(() => alert("Error importing users!"));
-    } catch (err) {
-      alert("Invalid Excel file format!");
-    } finally {
-      event.target.value = "";
-    }
-  };
-  reader.readAsArrayBuffer(file);
-}
-
-// ========== ATTENDANCE IMPORT ==========
-function importAttendanceFromExcel(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    try {
-      const data = new Uint8Array(e.target.result);
-      const workbook = XLSX.read(data, { type: 'array' });
-      const sheet = workbook.Sheets[workbook.SheetNames[0]];
-      const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
-
-      if (rows.length <= 1) {
-        alert("Excel file is empty or missing data rows!");
-        return;
-      }
-
-      const payloadRows = rows.slice(1).filter(r => String(r[0]).trim() !== "");
-      fetch(API_URL, {
-        method: "POST",
-        body: JSON.stringify({ action: "bulkImportAttendance", rows: payloadRows })
-      })
-      .then(res => res.json())
-      .then(resData => {
-        alert(resData.message);
-        loadViewData();
-      })
-      .catch(() => alert("Error importing attendance!"));
     } catch (err) {
       alert("Invalid Excel file format!");
     } finally {
