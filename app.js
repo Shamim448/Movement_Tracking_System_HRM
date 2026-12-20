@@ -249,8 +249,9 @@ function loadCurrentDatePunch() {
           <td>${formatBDTime(row[8])}</td>
           <td>${row[9] || ''}</td>
           <td>${row[10] || ''}</td>
-          <td>${row[11] || ''}</td>
           <td><a href="${row[12]}" target="_blank">View Map</a></td>
+          <td>${row[11] || ''}</td>
+
         `;
         tbody.appendChild(tr);
       });
