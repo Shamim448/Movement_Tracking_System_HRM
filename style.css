@@ -380,14 +380,14 @@ tr:nth-child(even) { background-color: #f8fafc; }
 }
 
 /* Report View Filter & Excel Export Buttons Fix */
-#viewSection .filters {
+ .filters {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
   align-items: center;
 }
 
-#viewSection .filters button {
+.filters button {
   width: auto;
   flex: 0 0 auto;
   min-width: 110px;
