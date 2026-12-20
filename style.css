@@ -379,6 +379,51 @@ tr:nth-child(even) { background-color: #f8fafc; }
   margin-top: auto;
 }
 
+/* Report View Filter & Excel Export Buttons Fix */
+#viewSection .filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+#viewSection .filters button {
+  width: auto;
+  flex: 0 0 auto;
+  min-width: 110px;
+  margin-top: 0;
+  padding: 10px 18px;
+  border: none;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 13px;
+  line-height: 1.2;
+  cursor: pointer;
+  color: #ffffff;
+  background-color: #2563eb;
+  box-shadow: 0 2px 4px rgba(37, 99, 235, 0.2);
+  transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+#viewSection .filters button:hover {
+  background-color: #1d4ed8;
+}
+
+#viewSection .filters button:active {
+  transform: scale(0.98);
+}
+
+#viewSection .filters button.btn-excel-export,
+#viewSection .filters button[onclick*="exportToExcel"] {
+  background-color: #16a34a;
+  box-shadow: 0 2px 4px rgba(22, 163, 74, 0.22);
+}
+
+#viewSection .filters button.btn-excel-export:hover,
+#viewSection .filters button[onclick*="exportToExcel"]:hover {
+  background-color: #15803d;
+}
+
 /* Mobile & Tablet Responsive Breakpoints */
 @media (max-width: 768px) {
   .mobile-nav-bar {
