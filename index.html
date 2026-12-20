@@ -147,6 +147,12 @@
     <!-- USER LIST SECTION -->
     <div id="manageUsersSection" class="card page wide" style="display: none;">
       <h2>User List & Management</h2>
+        <div class="filters" style="margin-bottom: 15px;">
+        <button type="button" class="btn-excel-export" onclick="exportUsersToExcel()">📥 Export Users (Excel)</button>
+        <input type="file" id="importUsersFile" accept=".xlsx,.xls,.csv" style="display:none;" onchange="importUsersFromExcel(event)">
+        <button type="button" class="btn-filter" onclick="document.getElementById('importUsersFile').click()">📤 Import Users (Excel)</button>
+      </div>
+
       <div class="table-container">
         <table>
           <thead>
@@ -182,6 +188,9 @@
         </select>
         <button type="button" class="btn-filter" onclick="loadViewData()">Filter</button>
         <button type="button" class="btn-excel-export" onclick="exportToExcel()">📥 Excel Export</button>
+        <input type="file" id="importAttendanceFile" accept=".xlsx,.xls,.csv" style="display:none;" onchange="importAttendanceFromExcel(event)">
+        <button type="button" class="btn-filter" onclick="document.getElementById('importAttendanceFile').click()">📤 Import Attendance</button>
+
 
       </div>
 
