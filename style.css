@@ -413,14 +413,14 @@ tr:nth-child(even) { background-color: #f8fafc; }
   transform: scale(0.98);
 }
 
-#viewSection .filters button.btn-excel-export,
-#viewSection .filters button[onclick*="exportToExcel"] {
+.filters button.btn-excel-export,
+.filters button[onclick*="exportToExcel"] {
   background-color: #16a34a;
   box-shadow: 0 2px 4px rgba(22, 163, 74, 0.22);
 }
 
-#viewSection .filters button.btn-excel-export:hover,
-#viewSection .filters button[onclick*="exportToExcel"]:hover {
+.filters button.btn-excel-export:hover,
+.filters button[onclick*="exportToExcel"]:hover {
   background-color: #15803d;
 }
 
