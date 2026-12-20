@@ -1,4 +1,4 @@
-const API_URL = "https://script.google.com/macros/s/AKfycbzveSYKFlvQxGKfS6ZWkNhSRAgZzxLwsi4bEXHA_uHeG12FPklK93mvVRmuJYN_Qh1j/exec";
+const API_URL = "https://script.google.com/macros/s/AKfycbwAKcEhLuE8Q8HDA3BtZOuauWc0vXgStH8fe0T1mPjcitL78cbrTPw1Fxp8vBll8itZ/exec";
 
 
 let currentUser = null;
@@ -415,3 +415,100 @@ function exportToExcel() {
   XLSX.utils.book_append_sheet(wb, ws, "Attendance Report");
   XLSX.writeFile(wb, "Attendance_Report.xlsx");
 }
+
+// ========== USERS EXPORT & IMPORT ==========
+function exportUsersToExcel() {
+  fetch(`${API_URL}?action=getUsers`)
+    .then(res => res.json())
+    .then(res => {
+      if (!res.users || res.users.length === 0) {
+        alert("No users available to export!");
+        return;
+      }
+      const headers = ["User ID", "Password", "User Name", "Designation", "Department", "Section", "Role"];
+      const rows = res.users.map(u => [
+        u.userId, u.password, u.userName, u.designation, u.department, u.section, u.role
+      ]);
+      const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Users");
+      XLSX.writeFile(wb, "Users_Backup.xlsx");
+    })
+    .catch(() => alert("Error exporting users!"));
+}
+
+function importUsersFromExcel(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = new Uint8Array(e.target.result);
+      const workbook = XLSX.read(data, { type: 'array' });
+      const sheet = workbook.Sheets[workbook.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
+
+      if (rows.length <= 1) {
+        alert("Excel file is empty or missing data rows!");
+        return;
+      }
+
+      const payloadRows = rows.slice(1).filter(r => String(r[0]).trim() !== "");
+      fetch(API_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "bulkImportUsers", rows: payloadRows })
+      })
+      .then(res => res.json())
+      .then(resData => {
+        alert(resData.message);
+        loadManageUsers();
+      })
+      .catch(() => alert("Error importing users!"));
+    } catch (err) {
+      alert("Invalid Excel file format!");
+    } finally {
+      event.target.value = "";
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+// ========== ATTENDANCE IMPORT ==========
+function importAttendanceFromExcel(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = new Uint8Array(e.target.result);
+      const workbook = XLSX.read(data, { type: 'array' });
+      const sheet = workbook.Sheets[workbook.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
+
+      if (rows.length <= 1) {
+        alert("Excel file is empty or missing data rows!");
+        return;
+      }
+
+      const payloadRows = rows.slice(1).filter(r => String(r[0]).trim() !== "");
+      fetch(API_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "bulkImportAttendance", rows: payloadRows })
+      })
+      .then(res => res.json())
+      .then(resData => {
+        alert(resData.message);
+        loadViewData();
+      })
+      .catch(() => alert("Error importing attendance!"));
+    } catch (err) {
+      alert("Invalid Excel file format!");
+    } finally {
+      event.target.value = "";
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
