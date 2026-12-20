@@ -1,4 +1,5 @@
-const API_URL = "https://script.google.com/macros/s/AKfycbx24bU32Eio3TDfkU7tn5_pRbGxgOVoHg2bO9x3kXv08MpZnwBiovPrPkNNDZ_uVTu-/exec";
+const API_URL = "https://script.google.com/macros/s/AKfycbzveSYKFlvQxGKfS6ZWkNhSRAgZzxLwsi4bEXHA_uHeG12FPklK93mvVRmuJYN_Qh1j/exec";
+
 
 let currentUser = null;
 let viewDataList = [];
@@ -377,8 +378,9 @@ function renderTable() {
       <td>${formatBDTime(row[8])}</td>
       <td>${row[9] || ''}</td>
       <td>${row[10] || ''}</td>
-      <td>${row[11] || ''}</td>
       <td><a href="${row[12]}" target="_blank">View Map</a></td>
+      <td>${row[11] || ''}</td>
+
     `;
     tbody.appendChild(tr);
   });
